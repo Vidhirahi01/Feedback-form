@@ -28,4 +28,20 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET /api/feedback/stats
+router.get('/stats', async (req, res) => {
+  try {
+    const feedbacks = await Feedback.find();
+    const total = feedbacks.length;
+    const average = total > 0 
+      ? feedbacks.reduce((sum, f) => sum + (f.rating || 0), 0) / total 
+      : 0;
+    const positive = feedbacks.filter(f => f.rating >= 4).length;
+    const negative = feedbacks.filter(f => f.rating < 3).length;
+    res.json({ total, average, positive, negative });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error.' });
+  }
+});
+
 export default router;
